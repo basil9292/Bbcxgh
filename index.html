@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>متجر شاري | تسوق أونلاين في سوريا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<!-- bcrypt لتجزئة كلمات المرور -->
+<script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+</head>
+<body>
+
+<!-- Announcement -->
+<div style="background:linear-gradient(135deg,#ff4136,#ff6b6b);color:#fff;text-align:center;padding:12px;font-weight:600;">
+    <i class="fas fa-gift"></i> عرض خاص! خصم حتى 50% على منتجات مختارة - توصيل مجاني لكل سوريا
+</div>
+
+<!-- Header -->
+<header class="header" id="header">
+    <div class="container navbar">
+        <a href="#home" class="logo"><i class="fas fa-shopping-cart"></i> شاري</a>
+        <ul class="nav-list" id="nav-list">
+            <li><a href="#home" class="nav-link">الرئيسية</a></li>
+            <li><a href="#products" class="nav-link">المنتجات</a></li>
+            <li><a href="#deals" class="nav-link">العروض</a></li>
+            <li><a href="#faq" class="nav-link">الأسئلة</a></li>
+            <li><a href="#contact" class="nav-link">تواصل معنا</a></li>
+            <li><a onclick="showPage('account')" class="nav-link">حسابي</a></li>
+            <li><a onclick="showPage('orders')" class="nav-link">طلباتي</a></li>
+        </ul>
+        <div class="nav-icons">
+            <div style="position:relative;">
+                <i class="fas fa-shopping-bag nav-icon" id="cart-icon" title="سلة التسوق"></i>
+                <span class="cart-badge" id="cart-count">0</span>
+            </div>
+            <div class="user-menu" style="position:relative;">
+                <i class="fas fa-user nav-icon" id="user-icon" title="حسابي"></i>
+                <div class="user-dropdown" id="user-dropdown" style="display:none;position:absolute;top:100%;left:0;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);min-width:180px;margin-top:10px;z-index:1001;padding:10px 0;"></div>
+            </div>
+        </div>
+        <div class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></div>
+    </div>
+</header>
+
+<!-- المحتوى الديناميكي -->
+<main id="main-content">
+    <!-- الصفحة الرئيسية -->
+    <section id="home" class="page-section active">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>أناقة تليق بك. أسعار تناسبك.</h1>
+                <p>اكتشف مجموعتنا الحصرية من المنتجات التي تجمع بين الجودة العالية والتصميم الفريد. توصيل سريع لجميع المحافظات السورية.</p>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn btn-primary">تسوّق الآن</a>
+                    <a href="#deals" class="btn btn-secondary">اكتشف العروض</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="products-section container">
+            <h2 style="text-align:center;margin-bottom:50px;font-size:2.2rem;">منتجاتنا المميزة</h2>
+            <div class="products-grid" id="products-grid"></div>
+        </section>
+
+        <section id="deals" style="padding:80px 0;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;text-align:center;">
+            <div class="container">
+                <h2 style="margin-bottom:20px;">أحدث العروض والخصومات</h2>
+                <p style="margin-bottom:40px;">لا تفوت فرصة الحصول على أفضل الصفقات</p>
+                <div class="products-grid" id="deals-grid"></div>
+            </div>
+        </section>
+
+        <section id="faq" class="container" style="padding:80px 0;">
+            <h2 style="text-align:center;margin-bottom:40px;">الأسئلة الشائعة</h2>
+            <div id="faq-container"></div>
+        </section>
+
+        <section id="contact" class="container" style="padding:80px 0;">
+            <h2 style="text-align:center;margin-bottom:40px;">تواصل معنا</h2>
+            <form id="contact-form" style="max-width:600px;margin:auto;display:flex;flex-direction:column;gap:20px;">
+                <input type="text" name="name" placeholder="الاسم الكامل" required style="padding:12px;border:2px solid #e0e0e0;border-radius:var(--radius);">
+                <input type="email" name="email" placeholder="بريدك الإلكتروني" required style="padding:12px;border:2px solid #e0e0e0;border-radius:var(--radius);">
+                <textarea name="message" placeholder="رسالتك" rows="5" required style="padding:12px;border:2px solid #e0e0e0;border-radius:var(--radius);"></textarea>
+                <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
+            </form>
+        </section>
+    </section>
+
+    <!-- صفحة السلة -->
+    <section id="cart" class="page-section">
+        <div class="container" style="padding:80px 0;">
+            <div id="cart-page"></div>
+        </div>
+    </section>
+
+    <!-- صفحة الحساب -->
+    <section id="account" class="page-section">
+        <div class="container" style="padding:80px 0;">
+            <h2 style="text-align:center;margin-bottom:40px;">حسابي</h2>
+            <div class="account-grid">
+                <div class="account-card">
+                    <h3><i class="fas fa-user"></i> المعلومات الشخصية</h3>
+                    <form id="account-form">
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="acc-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="acc-email" required disabled style="background:#f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="acc-phone">
+                        </div>
+                        <div class="form-group">
+                            <label>العنوان الكامل</label>
+                            <textarea id="acc-address" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                    </form>
+                </div>
+                <div class="account-card">
+                    <h3><i class="fas fa-lock"></i> تغيير كلمة المرور</h3>
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label>كلمة المرور الحالية</label>
+                            <input type="password" id="old-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور الجديدة</label>
+                            <input type="password" id="new-password" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>تأكيد كلمة المرور الجديدة</label>
+                            <input type="password" id="confirm-password" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">تحديث كلمة المرور</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- صفحة الطلبات -->
+    <section id="orders" class="page-section">
+        <div class="container" style="padding:80px 0;">
+            <h2 style="text-align:center;margin-bottom:40px;">طلباتي</h2>
+            <div id="orders-list"></div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container footer-grid">
+        <div class="footer-section">
+            <h3>عن شاري</h3>
+            <p>وجهتك الأولى للتسوق الإلكتروني في سوريا. منتجات أصلية، أسعار منافسة، وتوصيل سريع.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+            </div>
+        </div>
+        <div class="footer-section">
+            <h3>روابط سريعة</h3>
+            <ul>
+                <li><a href="#products">المنتجات</a></li>
+                <li><a href="#deals">العروض</a></li>
+                <li><a href="#faq">الأسئلة</a></li>
+                <li><a href="#contact">تواصل معنا</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>خدمة العملاء</h3>
+            <ul>
+                <li><a href="#">سياسة الخصوصية</a></li>
+                <li><a href="#">الشروط والأحكام</a></li>
+                <li><a href="#">سياسة الإرجاع</a></li>
+                <li><a href="#">طرق الدفع</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>تواصل معنا</h3>
+            <ul>
+                <li><i class="fas fa-phone"></i> 0999-999-999</li>
+                <li><i class="fas fa-envelope"></i> info@shari.sy</li>
+                <li><i class="fas fa-map-marker-alt"></i> دمشق، سوريا</li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright" style="margin-top:40px;padding-top:20px;border-top:1px solid #333;">
+        © 2025 متجر شاري - سوريا. جميع الحقوق محفوظة.
+    </div>
+</footer>
+
+<!-- Scroll Top -->
+<div class="scroll-top" id="scroll-top"><i class="fas fa-arrow-up"></i></div>
+
+<!-- Auth Modal -->
+<div class="auth-modal" id="auth-modal">
+    <div class="auth-modal-content">
+        <i class="fas fa-times auth-modal-close" id="auth-close"></i>
+        <h3 style="text-align:center;margin-bottom:25px;color:var(--primary);" id="auth-title">تسجيل الدخول</h3>
+        <form class="auth-form" id="auth-form">
+            <div class="auth-form-group">
+                <label for="auth-email">البريد الإلكتروني</label>
+                <input type="email" id="auth-email" required>
+                <span class="error-message" id="email-error"></span>
+            </div>
+            <div class="auth-form-group" style="position:relative;">
+                <label for="auth-password">كلمة المرور</label>
+                <input type="password" id="auth-password" required minlength="6">
+                <i class="fas fa-eye password-toggle" id="password-toggle"></i>
+                <span class="error-message" id="password-error"></span>
+            </div>
+            <button type="submit" class="auth-submit-btn" id="auth-submit-btn">تسجيل الدخول</button>
+            <p style="text-align:center;font-size:.9rem;margin-top:15px;">
+                <span id="auth-switch-text">ليس لديك حساب؟</span>
+                <a href="#" id="auth-switch-link" style="color:var(--primary);font-weight:600;">إنشاء حساب</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

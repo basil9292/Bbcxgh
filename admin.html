@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لوحة التحكم - متجر شاري</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-shopping-cart"></i>
+        <h2>لوحة التحكم</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+            <i class="fas fa-chart-line"></i>
+            <span>لوحة المعلومات</span>
+        </a>
+        <a href="#products" class="nav-item" onclick="showSection('products')">
+            <i class="fas fa-box"></i>
+            <span>إدارة المنتجات</span>
+        </a>
+        <a href="#orders" class="nav-item" onclick="showSection('orders')">
+            <i class="fas fa-shopping-bag"></i>
+            <span>إدارة الطلبات</span>
+        </a>
+        <a href="#customers" class="nav-item" onclick="showSection('customers')">
+            <i class="fas fa-users"></i>
+            <span>إدارة العملاء</span>
+        </a>
+        <a href="index.html" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>العودة للمتجر</span>
+        </a>
+        <a href="#" class="nav-item" onclick="adminLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>تسجيل الخروج</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="header-left">
+            <button class="menu-toggle" id="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 id="page-title">لوحة المعلومات</h1>
+        </div>
+        <div class="header-right">
+            <div class="admin-profile">
+                <i class="fas fa-user-shield"></i>
+                <span id="admin-name">المدير</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="content-section active">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e3f2fd;">
+                    <i class="fas fa-shopping-cart" style="color:#2196f3;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-orders">0</h3>
+                    <p>إجمالي الطلبات</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8f5e9;">
+                    <i class="fas fa-dollar-sign" style="color:#4caf50;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-revenue">0 ل.س</h3>
+                    <p>إجمالي المبيعات</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fff3e0;">
+                    <i class="fas fa-box" style="color:#ff9800;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-products">0</h3>
+                    <p>إجمالي المنتجات</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#f3e5f5;">
+                    <i class="fas fa-users" style="color:#9c27b0;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-customers">0</h3>
+                    <p>إجمالي العملاء</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>المبيعات الشهرية</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>حالة الطلبات</h3>
+                <canvas id="ordersChart"></canvas>
+            </div>
+        </div>
+
+        <div class="recent-orders">
+            <h3>أحدث الطلبات</h3>
+            <div id="recent-orders-list"></div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="content-section">
+        <div class="section-header">
+            <h2>إدارة المنتجات</h2>
+            <button class="btn btn-primary" onclick="showAddProductModal()">
+                <i class="fas fa-plus"></i> إضافة منتج جديد
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>اسم المنتج</th>
+                        <th>السعر</th>
+                        <th>الفئة</th>
+                        <th>التقييم</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Orders Section -->
+    <section id="orders" class="content-section">
+        <div class="section-header">
+            <h2>إدارة الطلبات</h2>
+            <div class="filter-group">
+                <select id="order-status-filter" onchange="filterOrders()">
+                    <option value="all">جميع الطلبات</option>
+                    <option value="pending">قيد المعالجة</option>
+                    <option value="shipped">قيد التوصيل</option>
+                    <option value="delivered">تم التوصيل</option>
+                    <option value="cancelled">ملغي</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>العميل</th>
+                        <th>التاريخ</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Customers Section -->
+    <section id="customers" class="content-section">
+        <div class="section-header">
+            <h2>إدارة العملاء</h2>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th>عدد الطلبات</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="customers-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal" id="product-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="product-modal-title">إضافة منتج جديد</h3>
+            <button class="close-btn" onclick="closeProductModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="product-form">
+            <input type="hidden" id="product-id">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>اسم المنتج</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label>السعر (ل.س)</label>
+                    <input type="number" id="product-price" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>السعر القديم (اختياري)</label>
+                    <input type="number" id="product-old-price">
+                </div>
+                <div class="form-group">
+                    <label>الفئة</label>
+                    <select id="product-category" required>
+                        <option value="electronics">إلكترونيات</option>
+                        <option value="fashion">أزياء</option>
+                        <option value="home">منزل</option>
+                        <option value="sports">رياضة</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>رابط الصورة</label>
+                <input type="url" id="product-image" required>
+            </div>
+            <div class="form-group">
+                <label>الوصف</label>
+                <textarea id="product-description" rows="3" required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الشارة (اختياري)</label>
+                    <input type="text" id="product-badge" placeholder="مثال: جديد، الأكثر مبيعاً">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeProductModal()">إلغاء</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal" id="order-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>تفاصيل الطلب</h3>
+            <button class="close-btn" onclick="closeOrderModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="order-details"></div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>
